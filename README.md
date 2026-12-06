@@ -5,9 +5,8 @@ English, the assistant answers prices and hours, books the appointment, reads th
 confirmation back, and hands anything medical to a human. The page shows the
 booking, the full transcript and what the call cost, the moment the call ends.
 
-**Demo:** one page, one button, no signup and no key. Run it with `npm start` and
-open it on your phone, or import the repo in Vercel (no build step, no environment
-variables).
+**Live demo:** https://voice-receptionist-the5vs.vercel.app — one page, one button,
+no signup and no key. Open it on a phone and talk.
 
 This is a demo built by [the5vs](https://the5vs.vercel.app) to show what the
 assistant does. The clinic, the doctors and the prices in it are fictional.
@@ -75,6 +74,39 @@ Latest run:
 pass rate  30/30  (100%)
 turns      66
 latency    avg 0.2 ms, p95 under 1 ms (engine only, no network)
+```
+
+## CI workflow (add this file from the web UI)
+
+The tests are in the repo and run with `npm test`, but this workflow file is not
+committed yet: the token that pushed the repo has no `workflow` scope, so GitHub
+rejects it. To switch CI on, add the file by hand, once:
+
+1. Open https://github.com/mohamed-oda245/clinic-voice-receptionist
+2. Click **Add file**, then **Create new file**
+3. Type the name `.github/workflows/ci.yml`
+4. Paste the block below, then click **Commit changes**
+
+```yaml
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: engine scenarios
+        run: node test/run.js
+      - name: api smoke test
+        run: node test/api.js
 ```
 
 ## Run it
