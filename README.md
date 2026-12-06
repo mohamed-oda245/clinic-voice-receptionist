@@ -5,8 +5,9 @@ English, the assistant answers prices and hours, books the appointment, reads th
 confirmation back, and hands anything medical to a human. The page shows the
 booking, the full transcript and what the call cost, the moment the call ends.
 
-**Live demo:** https://clinic-voice-receptionist.vercel.app — one button, no signup,
-no key. Tap it on a phone and talk.
+**Demo:** one page, one button, no signup and no key. Run it with `npm start` and
+open it on your phone, or import the repo in Vercel (no build step, no environment
+variables).
 
 This is a demo built by [the5vs](https://the5vs.vercel.app) to show what the
 assistant does. The clinic, the doctors and the prices in it are fictional.
