@@ -8,7 +8,7 @@ booking, the full transcript and what the call cost, the moment the call ends.
 **Live demo:** https://voice-receptionist-the5vs.vercel.app — one page, one button,
 no signup and no key. Open it on a phone and talk.
 
-This is a demo built by [the5vs](https://the5vs.vercel.app) to show what the
+This is a demo built by [the5vs](https://the5vs-site.vercel.app) to show what the
 assistant does. The clinic, the doctors and the prices in it are fictional.
 
 ## What a call looks like
