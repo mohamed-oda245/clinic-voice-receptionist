@@ -9,7 +9,8 @@ booking, the full transcript and what the call cost, the moment the call ends.
 no signup and no key. Open it on a phone and talk.
 
 This is a demo built by [the5vs](https://the5vs-site.vercel.app) to show what the
-assistant does. The clinic, the doctors and the prices in it are fictional.
+assistant does. It is set in a fictional clinic, Smile Dental (عيادة سمايل), and
+its doctors, prices and branches are invented for the demo.
 
 ## What a call looks like
 
