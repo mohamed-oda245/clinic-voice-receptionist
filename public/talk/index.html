@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عيادة سمايل دنت — مساعد الاستقبال</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100dvh; background: #0c1116; color: #eef2f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Naskh Arabic", "Cairo", Tahoma, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 22px 18px 34px; gap: 18px;
+  }
+  .card { width: 100%; max-width: 460px; background: #131b23; border: 1px solid #22303c; border-radius: 22px; padding: 22px 20px; }
+  h1 { font-size: 21px; margin: 0 0 6px; font-weight: 700; }
+  .sub { margin: 0 0 20px; color: #9db0bf; font-size: 14.5px; line-height: 1.6; }
+  .call {
+    width: 100%; border: 0; border-radius: 16px; padding: 18px 16px; font-size: 17px; font-weight: 700;
+    background: #1f9d63; color: #fff; cursor: pointer; font-family: inherit;
+  }
+  .call:disabled { background: #2b3946; color: #8fa1b0; cursor: default; }
+  .call.hangup { background: #b3352f; }
+  .status { margin: 14px 2px 0; font-size: 13.5px; color: #9db0bf; min-height: 20px; line-height: 1.5; }
+  .status.warn { color: #ffbf6b; }
+  .status.err { color: #ff8b7e; }
+  .divider { display: flex; align-items: center; gap: 10px; color: #61748a; font-size: 12.5px; margin: 22px 0 14px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #22303c; }
+  .row { display: flex; gap: 8px; }
+  input[type=text] {
+    flex: 1; min-width: 0; background: #0c1116; border: 1px solid #2b3946; color: #eef2f5;
+    border-radius: 13px; padding: 14px 13px; font-size: 15.5px; font-family: inherit;
+  }
+  input[type=text]:focus { outline: none; border-color: #1f9d63; }
+  .send { border: 0; background: #22303c; color: #eef2f5; border-radius: 13px; padding: 0 18px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .send:disabled { opacity: .5; cursor: default; }
+  .log { margin: 16px 0 0; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.55; }
+  .bubble { padding: 10px 13px; border-radius: 13px; max-width: 92%; }
+  .me { align-self: flex-start; background: #1b2733; color: #cfe0ec; }
+  .bot { align-self: flex-end; background: #16342a; color: #d7f2e4; }
+  footer { max-width: 460px; color: #5f7286; font-size: 12px; line-height: 1.6; text-align: center; }
+  audio { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>عيادة سمايل دنت</h1>
+    <p class="sub">مساعد الاستقبال الصوتي. اضغط الزرار واتكلم معاه، أو اكتب سؤالك في الصندوق تحت.</p>
+    <button id="call" class="call">اتكلم مع العيادة</button>
+    <p id="status" class="status">جاهز.</p>
+
+    <div class="divider">أو اكتب</div>
+    <div class="row">
+      <input id="text" type="text" placeholder="مثال: كشف الأسنان بكام؟" autocomplete="off" enterkeyhint="send">
+      <button id="send" class="send" disabled>ابعت</button>
+    </div>
+    <div id="log" class="log"></div>
+  </div>
+  <footer>عرض تجريبي من the5vs. العيادة والأسعار والمواعيد كلها وهمية للعرض فقط.</footer>
+  <div id="audio-sink"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js"></script>
+<script>
+(function () {
+  var TOKEN_SERVER_ID = 'the5vsvoice-knaqov';
+  var statusEl = document.getElementById('status');
+  var callBtn = document.getElementById('call');
+  var sendBtn = document.getElementById('send');
+  var textEl = document.getElementById('text');
+  var logEl = document.getElementById('log');
+  var sink = document.getElementById('audio-sink');
+
+  var room = null;
+  var connecting = false;
+  var micOn = false;
+  var botLine = null;
+
+  function setStatus(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status' + (kind ? ' ' + kind : '');
+  }
+  function addBubble(text, who) {
+    var d = document.createElement('div');
+    d.className = 'bubble ' + who;
+    d.textContent = text;
+    logEl.appendChild(d);
+    return d;
+  }
+
+  function freshRoomName() {
+    return 'clinic-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  async function connect() {
+    if (connecting || room) return;
+    connecting = true;
+    callBtn.disabled = true;
+    setStatus('بنجهز المكالمة…');
+    try {
+      var source = LivekitClient.TokenSource.developmentTokenServer(TOKEN_SERVER_ID);
+      var res = await source.fetch({ roomName: freshRoomName() });
+      room = new LivekitClient.Room({ adaptiveStream: false, dynacast: false });
+
+      room.on(LivekitClient.RoomEvent.TrackSubscribed, function (track) {
+        if (track.kind === 'audio') {
+          var el = track.attach();
+          sink.appendChild(el);
+        }
+      });
+      room.on(LivekitClient.RoomEvent.Disconnected, function () {
+        setStatus('المكالمة قفلت.');
+        resetUi();
+      });
+      room.on(LivekitClient.RoomEvent.TranscriptionReceived, function (segments) {
+        var txt = (segments || []).map(function (s) { return s.text; }).join(' ').trim();
+        if (!txt) return;
+        if (!botLine) { botLine = addBubble(txt, 'bot'); }
+        else { botLine.textContent = txt; }
+      });
+
+      await room.connect(res.serverUrl, res.participantToken);
+      if (room.canPlaybackAudio === false) { try { await room.startAudio(); } catch (e) {} }
+
+      sendBtn.disabled = false;
+      callBtn.textContent = 'اقفل المكالمة';
+      callBtn.classList.add('hangup');
+      callBtn.disabled = false;
+      setStatus('متصل. اسأل عن أي حاجة تخص العيادة.');
+
+      try {
+        await room.localParticipant.setMicrophoneEnabled(true);
+        micOn = true;
+        setStatus('متصل. اتكلم عادي، أو اكتب سؤالك.');
+      } catch (micErr) {
+        micOn = false;
+        setStatus('الميكروفون مش مفتوح على المتصفح ده. اكتب سؤالك في الصندوق تحت وهنرد عليك بالصوت.', 'warn');
+      }
+    } catch (err) {
+      setStatus('مش قادر أفتح المكالمة دلوقتي: ' + (err && err.message ? err.message : 'خطأ غير معروف'), 'err');
+      resetUi();
+    } finally {
+      connecting = false;
+      if (!room) callBtn.disabled = false;
+    }
+  }
+
+  function resetUi() {
+    room = null;
+    micOn = false;
+    botLine = null;
+    sendBtn.disabled = true;
+    callBtn.textContent = 'اتكلم مع العيادة';
+    callBtn.classList.remove('hangup');
+    callBtn.disabled = false;
+    sink.innerHTML = '';
+  }
+
+  async function hangup() {
+    var r = room;
+    resetUi();
+    setStatus('قفلت المكالمة.');
+    if (r) { try { await r.disconnect(); } catch (e) {} }
+  }
+
+  callBtn.addEventListener('click', function () {
+    if (room) hangup(); else connect();
+  });
+
+  async function sendTyped() {
+    var text = textEl.value.trim();
+    if (!text) return;
+    if (!room) {
+      setStatus('اضغط "اتكلم مع العيادة" الأول، وبعدين ابعت سؤالك.', 'warn');
+      return;
+    }
+    addBubble(text, 'me');
+    textEl.value = '';
+    botLine = null;
+    try {
+      await room.localParticipant.sendText(text, { topic: 'lk.chat' });
+    } catch (err) {
+      setStatus('السؤال مابعتش: ' + (err && err.message ? err.message : 'خطأ'), 'err');
+    }
+  }
+
+  sendBtn.addEventListener('click', sendTyped);
+  textEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); sendTyped(); }
+  });
+})();
+</script>
+</body>
+</html>
