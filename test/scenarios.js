@@ -51,7 +51,7 @@ module.exports = [
   },
   {
     name: 'AR: working hours',
-    steps: [{ say: 'مواعيد العمل امتى؟', expectReply: /١٠ صباحاً/ }],
+    steps: [{ say: 'مواعيد العمل امتى؟', expectReply: /عشرة صباحاً[\s\S]*لحد عشرة مساءً/, notReply: /[٠-٩]/ }],
   },
   {
     name: 'AR: branches and address',
@@ -193,12 +193,12 @@ module.exports = [
     ],
   },
   {
-    name: 'AR: a services question is answered with the list, not a menu of guesses',
+    name: 'AR: a services question gets a short spoken answer, not a price list or a menu of guesses',
     steps: [
       {
         say: 'إيه الخدمات اللي عندكم؟',
-        expectReply: /كشف[\s\S]*تنظيف الأسنان[\s\S]*تبييض الأسنان[\s\S]*زراعة/,
-        notReply: /جرب تسألني|مش فاهم قصدك|أقدر أساعدك في الأسعار/,
+        expectReply: /كشف وتنظيف وتبييض وتقويم[\s\S]*أحجزلك ميعاد/,
+        notReply: /جرب تسألني|مش فاهم قصدك|جنيه|[٠-٩]/,
         expectLang: 'ar',
       },
     ],
