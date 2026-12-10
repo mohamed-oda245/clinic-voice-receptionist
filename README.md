@@ -5,8 +5,11 @@ English, the assistant answers prices and hours, books the appointment, reads th
 confirmation back, and hands anything medical to a human. The page shows the
 booking, the full transcript and what the call cost, the moment the call ends.
 
-**Live demo:** https://voice-receptionist-the5vs.vercel.app — one page, one button,
-no signup and no key. Open it on a phone and talk.
+**Live demo:** https://voice-receptionist-the5vs.vercel.app — one page, one tap, no
+signup and no key. The first thing on it is a recorded call you can play with no
+microphone and no permission prompt, because a link sent over WhatsApp or iMessage
+opens in an in-app browser that usually refuses the microphone. The live microphone
+mode is the second thing on the page, and it is optional.
 
 This is a demo built by [the5vs](https://the5vs-site.vercel.app) to show what the
 assistant does. It is set in a fictional clinic, Smile Dental (عيادة سمايل), and
@@ -36,9 +39,13 @@ cost of that call.
 
 ## What it actually does
 
-- **Speech in and out in the browser.** The page uses the browser's own Arabic
-  speech recognition and speech synthesis, so the demo runs with no API key and
-  no per-minute bill. Nothing is recorded to a server.
+- **A recorded call that plays anywhere.** `public/call.mp3` is a real 89-second
+  two-way call in Egyptian Arabic, committed to the repo and played by a plain
+  `<audio>` element. It needs no device voice, no microphone and no key, so it
+  plays in any browser and any in-app webview. The live mode under it uses the
+  browser's own Arabic speech recognition and speech synthesis; when the
+  microphone is missing or blocked the page says so and points at the recording
+  and the text box, instead of doing nothing.
 - **A scripted engine, not a chatbot.** Prices, branches, hours, the booking
   state machine, the callback flow and the medical handoff are deterministic
   code in `lib/engine.js`. It cannot invent a price or a phone number.
