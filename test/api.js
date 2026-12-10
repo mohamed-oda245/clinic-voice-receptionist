@@ -46,7 +46,7 @@ async function post(body) {
 
   // a full booking over HTTP, the same path the page takes
   const sessionId = 'test-' + Date.now();
-  const script = ['عايز احجز كشف', 'مدينة نصر', 'بكره', '٦', 'نورا', 'أيوه'];
+  const script = ['عايز احجز', 'نورا', 'أول مرة', 'تنظيف', 'لا', 'أربعة', 'تمام', 'كاش', 'مدينة نصر', '٠١٠٠١٢٣٤٥٦٧', 'أيوه', 'أيوه'];
   let last = null;
   for (const text of script) last = await post({ sessionId, text });
 
@@ -61,7 +61,7 @@ async function post(body) {
     assert(last.body.booking.day && last.body.booking.time, 'booking has no slot');
   });
   check('the response carries the turn count the page shows', () => {
-    assert(last.body.turns === 6, 'turns ' + last.body.turns);
+    assert(last.body.turns === 12, 'turns ' + last.body.turns);
   });
   check('a non-POST call is refused', async () => {
     const res = fakeRes();
