@@ -19,44 +19,55 @@ its doctors, prices and branches are invented for the demo.
 
 ```
 العميل      السلام عليكم
-الاستقبال   أهلاً وسهلاً في عيادة سمايل. أنا ياسمين، المساعدة الآلية، وبشتغل
-            بالذكاء الاصطناعي. أقدر أساعدك في إيه؟ ولو حبيت تكلم حد من الفريق،
-            ده متاح في أي وقت.
+الاستقبال   وعليكم السلام. عيادة سمايل لطب الأسنان، أنا ياسمين، المساعدة الآلية
+            للعيادة، وبشتغل بالذكاء الاصطناعي.
 العميل      ممكن أحجز
-الاستقبال   تحت أمرك. أقدر أخد اسمك الأول؟
-العميل      منى
-الاستقبال   أهلاً يا منى. حضرتك أول مرة معانا ولا كنت عندنا قبل كده؟
+الاستقبال   تحت أمرك. ولو حبيت تكلم حد من الفريق في أي وقت، قوللي وأنا أحولك.
+            أقدر أخد اسمك الأول؟
+العميل      محمود
+الاستقبال   أهلاً يا محمود. حضرتك أول مرة معانا ولا كنت عندنا قبل كده؟
 العميل      أول مرة
-الاستقبال   نورت يا منى. إيه اللي محتاج تعمله؟ وفي حاجة بتوجعك دلوقتي ولا كشف عادي؟
+الاستقبال   نورت. إيه اللي محتاج تعمله؟
 العميل      عندي سن مكسور، ومحتاج تنظيف
-الاستقبال   تمام. حضرتك بتتعامل بتأمين ولا الحساب كاش؟
-العميل      بكام التنظيف؟
-الاستقبال   تنظيف الأسنان عندنا بيبدأ من ٨٠٠ جنيه. السعر النهائي بيتحدد بعد الكشف.
+الاستقبال   سلامتك يا محمود. السن المكسور ده بيوجعك دلوقتي؟
+العميل      أيوه، بيوجعني
+الاستقبال   لو بيوجعك كده مش هستنى للسبت. عندي النهاردة الساعة ستة، أو بكرة
+            الصبح الساعة حداشر. أنهي يناسبك؟
+العميل      النهاردة ستة
+الاستقبال   تمام. الكشف بيشوف المشكلة الأول، وبعدها بنحدد التنظيف.
+العميل      وبكام التنظيف؟
+الاستقبال   تنظيف الأسنان بيبدأ من تمنمية جنيه. السعر النهائي بيتحدد بعد الكشف،
+            لأن في أكتر من نوع تنظيف. تحب أحجزلك الكشف مع التنظيف؟
+العميل      تمام
+الاستقبال   حضرتك بتتعامل بتأمين ولا الحساب كاش؟
 العميل      مفيش تأمين
-الاستقبال   عندنا فرعين، مدينة نصر والتجمع. أنهي أقرب لك؟
+الاستقبال   تمام، الحساب كاش عادي. عندنا فرعين، مدينة نصر والتجمع. أنهي أقرب لك؟
 العميل      مدينة نصر
-الاستقبال   السبت ١٢ ديسمبر، عندي اتنين ونص أو أربعة. أنهي يناسبك أكتر؟
-العميل      ٤
-الاستقبال   تمام، السبت ١٢ ديسمبر الساعة ٤ في فرع مدينة نصر. عشان يبقى معانا في
-            الحجز، ممكن رقم الموبايل؟
-العميل      ٠١٠٠١٢٣٤٥٦٧
-الاستقبال   ٠١٠٠١٢٣٤٥٦٧. صح كده؟
+الاستقبال   عشان يبقى معانا في الحجز، ممكن رقم الموبايل؟
+العميل      صفر واحد صفر صفر واحد اتنين تلاتة أربعة خمسة ستة سبعة
+الاستقبال   صفر واحد صفر صفر واحد اتنين تلاتة أربعة خمسة ستة سبعة. صح كده؟
 العميل      أيوه
-الاستقبال   منى، تنظيف الأسنان، السبت ١٢ ديسمبر الساعة ٤، فرع مدينة نصر. صح كده؟
+الاستقبال   محمود، كشف وتنظيف، النهاردة الخميس عشرة ديسمبر، الساعة ستة، فرع
+            مدينة نصر. صح كده؟
 العميل      أيوه
-الاستقبال   تمام يا منى، شكراً. الحجز اتأكد: تنظيف الأسنان، السبت ١٢ ديسمبر،
-            الساعة ٤، فرع مدينة نصر. رقم الحجز DC-1406. لو حبيت تغير الميعاد،
-            كلمنا على نفس الرقم. في حاجة تانية تحب تسأل عنها؟
+الاستقبال   الحجز اتأكد. رقم الحجز دي سي تلاتة تمانية اتنين خمسة. تعالى قبل
+            الميعاد بربع ساعة، وعنوان فرع مدينة نصر عشر شارع عباس العقاد، الدور
+            التاني. ولو حبيت تغير الميعاد، كلمنا على نفس الرقم.
+العميل      تمام، شكراً
+الاستقبال   شكراً لاتصالك يا محمود، نشوفك النهاردة إن شاء الله.
 ```
 
-Twenty-four turns: the name at turn five and used after it, insurance before the
-branch, the full date spoken, the phone number read back, a card that restates
-everything, and a close that ends on the reference, the change path and a last
-question. The turn order is data (`BOOKING_STEPS` and `nextFlow()` in
-`lib/engine.js`), so the order can change without rewriting the prose.
+Thirty turns, in the order the reviewer set: the salaam returned first, the human
+route offered with the name question rather than buried in the opener, a painful
+tooth screened and given a same-day slot instead of a Saturday cleaning, insurance
+asked and closed, the phone number read back, a card that restates the booking, and
+a close that gives the arrival instruction and the branch address before the
+sign-off. Numbers are spoken, not printed, because the recording is the engine
+talking. The turn order is data (`BOOKING_STEPS` and `nextFlow()` in
+`lib/engine.js`).
 
-Then the card: booking reference, service, branch, slot, transcript, and the
-cost of that call.
+Then the card: booking reference, service, branch, slot, transcript, and the cost
+of that call.
 
 ## What is simulated
 
@@ -67,8 +78,11 @@ The demo is a demonstration, not a working practice line:
   calendar.
 - **No message is sent.** The call does not promise a confirmation by SMS, and
   the page says so, because a demo that says a message is coming and sends
-  nothing is a promise the practice cannot keep. A production line would send it
-  from the practice system.
+  nothing is a promise the practice cannot keep.
+- **The transfer is logged, not performed.** Asking for a person writes a
+  transfer record (reference, name, number, reason, time) and the assistant says
+  it is transferring. The demo has no telephony behind it, so the page says the
+  transfer is simulated; a real line would dial the team.
 - **There is no phone number to call.** The page is the demo. The recorded call
   and the optional microphone mode both run the same engine in the browser.
 - **The clinic is invented.** Smile Dental (عيادة سمايل), its doctors, prices,
@@ -80,13 +94,13 @@ The fee ladder per service, the real branch addresses and hours, the date
 computed at call time in Cairo, a reference from the practice system, and an SMS
 route that actually sends. Until those exist, this stays a demo.
 
-Then the card: booking reference, service, branch, slot, transcript, and the
-cost of that call.
+Then the card: booking reference, service, branch, slot, transcript, and the cost
+of that call.
 
 ## What it actually does
 
 - **A recorded call that plays anywhere.** `public/call.mp3` is a two-way call
-  in Egyptian Arabic recorded from the 24-turn script in this repo, committed to
+  in Egyptian Arabic recorded from the 30-turn script in this repo, committed to
   the repo and played by a plain `<audio>` element. It needs no device voice, no microphone and no key, so it
   plays in any browser and any in-app webview. The live mode under it uses the
   browser's own Arabic speech recognition and speech synthesis; when the
@@ -114,7 +128,7 @@ cost of that call.
 npm test
 ```
 
-`test/run.js` plays 19 scripted calls (86 turns) through the real engine and
+`test/run.js` plays 14 scripted calls (68 turns) through the real engine and
 asserts on the reply text and the conversation state: the greeting carries the AI
 disclosure and the offer of a person, the name is taken at turn three and used
 after it, bookings complete end to end in Arabic, English and Franco-Arab,
@@ -128,8 +142,8 @@ depends on.
 Latest run:
 
 ```
-pass rate  19/19  (100%)
-turns      86
+pass rate  14/14  (100%)
+turns      68
 latency    avg 0.1 ms, p95 under 1 ms (engine only, no network)
 ```
 
