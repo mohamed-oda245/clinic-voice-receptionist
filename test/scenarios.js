@@ -5,37 +5,40 @@
 // run.js prints a pass rate, latency per turn and the cost of the call, which is
 // the number the demo page shows a clinic owner.
 //
-// The order under test is the thirty-turn call the reviewer approved (v9):
-// the salaam is returned first, the human route is offered with the name
-// question rather than buried in the opener, a painful tooth gets a same-day
-// slot, insurance is asked and closed, the phone number is read back, the card
-// restates the booking, and the call ends with an arrival instruction and a
-// sign-off.
+// The order under test is the thirty-turn call the reviewer approved (v13):
+// the salaam is returned first with the short opener and no explanation of the
+// technology, the human route is never offered up front and appears only when the
+// caller asks for a person or the call leaves the script, a referral is
+// acknowledged before the transfer line, a pain already reported is never asked
+// about again, a fallback slot is offered "في مواعيد العمل" with "هنحاول", and the
+// call closes with the reference, the arrival time, the address, the change path
+// and a sign-off the caller answers.
 
 const NO_GENDERED_SECOND_PERSON = /قولي\b|حابب|عايز|تحبي|عايزة|بتعملي|خدي\b/;
 
 module.exports = [
   {
-    name: 'AR: the salaam is returned before the brand line, with the AI disclosure',
+    name: 'AR: the salaam is returned before the brand line, short opener, no tech explanation',
     steps: [
       {
         say: 'السلام عليكم',
-        expectReply: /^وعليكم السلام[\s\S]*عيادة سمايل[\s\S]*ذكاء الاصطناعي/,
+        expectReply: /^وعليكم السلام[\s\S]*عيادة سمايل[\s\S]*أقدر أساعدك إزاي/,
+        notReply: /ذكاء اصطناعي/,
         expectLang: 'ar',
       },
     ],
   },
   {
-    name: 'EN: greeting answers in English with the same disclosure',
+    name: 'EN: greeting answers in English, short opener, no tech explanation',
     steps: [
-      { say: 'hello', expectReply: /Smile Dental Clinic[\s\S]*automated assistant[\s\S]*AI/, expectLang: 'en' },
+      { say: 'hello', expectReply: /Smile Dental[\s\S]*automated assistant[\s\S]*How can I help/, expectLang: 'en' },
     ],
   },
   {
-    name: 'AR: the human route is offered with the name question, not inside the opener',
+    name: 'AR: the human route is never offered up front, only the name question',
     steps: [
-      { say: 'السلام عليكم', notReply: /تحويلك|أحولك/ },
-      { say: 'ممكن أحجز', expectFlow: 'name', expectReply: /أحولك[\s\S]*اسمك الأول/ },
+      { say: 'السلام عليكم', notReply: /تحويلك|أحولك|حد من الفريق/ },
+      { say: 'ممكن أحجز', expectFlow: 'name', expectReply: /اسمك الأول/, notReply: /أحولك|حد من الفريق/ },
     ],
   },
   {
@@ -55,23 +58,23 @@ module.exports = [
     steps: [{ say: 'الفرع فين؟', expectReply: /مدينة نصر[\s\S]*التجمع/ }],
   },
   {
-    name: 'AR: full call, thirty turns, painful tooth gets a same-day slot',
+    name: 'AR: the recorded v13 call, turn for turn',
     steps: [
-      { say: 'السلام عليكم', expectReply: /^وعليكم السلام/ },
-      { say: 'ممكن أحجز', expectFlow: 'name' },
-      { say: 'محمود', expectFlow: 'type', expectReply: /محمود/ },
-      { say: 'أول مرة', expectFlow: 'reason' },
-      { say: 'عندي سن مكسور، ومحتاج تنظيف', expectFlow: 'pain', expectReply: /السن المكسور ده بيوجعك/ },
-      { say: 'أيوه، بيوجعني', expectFlow: 'slot', expectReply: /النهاردة الساعة ستة[\s\S]*حداشر/ },
-      { say: 'النهاردة ستة', expectFlow: 'post_slot', expectReply: /وبعدها بنحدد التنظيف/ },
-      { say: 'وبكام التنظيف؟', expectFlow: 'post_slot', expectReply: /تمنمية[\s\S]*أكتر من نوع تنظيف[\s\S]*الكشف مع التنظيف/ },
-      { say: 'تمام', expectFlow: 'insurance' },
-      { say: 'مفيش تأمين', expectFlow: 'branch', expectReply: /الحساب كاش عادي/ },
-      { say: 'مدينة نصر', expectFlow: 'phone' },
-      { say: 'صفر واحد صفر صفر واحد اتنين تلاتة أربعة خمسة ستة سبعة', expectFlow: 'phone_confirm', expectReply: /صفر واحد صفر صفر واحد اتنين تلاتة أربعة خمسة ستة سبعة\. صح كده/ },
-      { say: 'أيوه', expectFlow: 'confirm', expectReply: /محمود، كشف وتنظيف، النهاردة الخميس[\s\S]*الساعة ستة[\s\S]*مدينة نصر/ },
-      { say: 'أيوه', expectFlow: 'signoff', expectReply: /الحجز اتأكد[\s\S]*بربع ساعة[\s\S]*عباس العقاد/ },
-      { say: 'تمام، شكراً', expectReply: /شكراً لاتصالك يا محمود[\s\S]*نشوفك النهاردة/, expectBooking: true },
+      { say: 'ألو، السلام عليكم.', expectReply: /^وعليكم السلام\. عيادة سمايل، أنا ياسمين المساعد الآلي\. أقدر أساعدك إزاي\؟/ },
+      { say: 'أيوه مساء الخير، أنا كنت عايز أحجز ميعاد عند الدكتور لو سمحت.', expectFlow: 'name', expectReply: /تحت أمرك\. أقدر أخد اسمك الأول\؟/ },
+      { say: 'محمود.', expectFlow: 'type', expectReply: /^أهلاً يا محمود\. حضرتك أول مرة/ },
+      { say: 'أول مرة، أنا سمعت عن العيادة من صاحبي وقال لي الدكتور شاطر.', expectFlow: 'reason', expectReply: /نورت يا محمود، وكلام صاحبك عن الدكتور يسعدنا\. إيه اللي محتاج تعمله\؟/ },
+      { say: 'عندي سن مكسور من يومين، ولحد دلوقتي بيوجعني، ومحتاج كمان تنظيف.', expectFlow: 'slot', expectReply: /سلامتك يا محمود\. لو الوجع شديد كده، يبقى محتاج تشوف الدكتور النهاردة\. عندي النهاردة الساعة ستة، أو السبت الصبح عشرة/ },
+      { say: 'النهاردة ستة صعب عليا، أنا لسه خارج من الشغل.', expectFlow: 'post_slot', expectReply: /^تمام، يبقى السبت الصبح عشرة\. ولو الوجع زاد قبل الميعاد، كلمنا في مواعيد العمل/ },
+      { say: 'تمام، ده أحسن.', expectFlow: 'post_slot', expectReply: /^الكشف بيشوف السن المكسور الأول، وبعدها بنحدد التنظيف\./ },
+      { say: 'طيب وبكام التنظيف؟ عشان أنا عايز أعرف التكلفة قبل ما أجي.', expectFlow: 'post_slot', expectReply: /^تنظيف الأسنان بيبدأ من تمنميّة جنيه\. السعر النهائي بيتحدد بعد الكشف، لأن في أكتر من نوع تنظيف\. تحب أحجزلك الكشف مع التنظيف\؟/ },
+      { say: 'تمام، خلاص.', expectFlow: 'insurance', expectReply: /حضرتك بتتعامل بتأمين ولا الحساب كاش\؟/ },
+      { say: 'مفيش تأمين، هحاسب كاش.', expectFlow: 'branch', expectReply: /^تمام، الحساب كاش عادي\. عندنا فرعين، مدينة نصر والتجمع/ },
+      { say: 'مدينة نصر، أنا ساكن قريب منها.', expectFlow: 'phone', expectReply: /^عشان نتأكد من الحجز، ممكن رقم الموبايل\؟/ },
+      { say: 'صفر واحد صفر صفر واحد اتنين تلاتة أربعة خمسة ستة سبعة', expectFlow: 'phone_confirm', expectReply: /^صفر واحد صفر صفر واحد اتنين تلاتة أربعة خمسة ستة سبعة\. صح كده\؟/ },
+      { say: 'أيوه صح.', expectFlow: 'confirm', expectReply: /^محمود، كشف وتنظيف، السبت اتناشر ديسمبر، الساعة عشرة الصبح، فرع مدينة نصر\. صح كده\؟/ },
+      { say: 'أيوه تمام.', expectFlow: 'signoff', expectReply: /^الحجز اتأكد\. رقم الحجز دي سي[\s\S]*تعالى قبل الميعاد بربع ساعة، وعنوان فرع مدينة نصر عشر شارع عباس العقاد، الدور التاني[\s\S]*كلمنا على نفس الرقم/ },
+      { say: 'تمام، شكراً جزيلاً.', expectReply: /^شكراً لاتصالك يا محمود، نشوفك السبت إن شاء الله\.$/, expectBooking: true },
     ],
   },
   {
@@ -109,7 +112,7 @@ module.exports = [
       { say: 'السلام عليكم', expectFlow: null },
       { say: 'عايز أكلم حد من الفريق', expectFlow: 'cb_name' },
       { say: 'منى', expectFlow: 'cb_phone' },
-      { say: '٠١٠٠١٢٣٤٥٦٧', expectReply: /بحولك على حد من الفريق[\s\S]*هنكلمك/ },
+      { say: '٠١٠٠١٢٣٤٥٦٧', expectReply: /وصلني طلبك[\s\S]*بحولك[\s\S]*هنكلمك/ },
     ],
   },
   {
@@ -147,6 +150,46 @@ module.exports = [
       { say: 'تمام', notReply: NO_GENDERED_SECOND_PERSON },
       { say: 'كاش', notReply: NO_GENDERED_SECOND_PERSON },
       { say: 'بكام التبييض؟', notReply: NO_GENDERED_SECOND_PERSON },
+    ],
+  },
+  {
+    name: 'AR: a day name is not a name, the name step asks again',
+    steps: [
+      { say: 'السلام عليكم' },
+      { say: 'ممكن أحجز', expectFlow: 'name' },
+      { say: 'الخميس', expectFlow: 'name', expectReply: /الاسم الأول/ },
+    ],
+  },
+  {
+    name: 'AR: a single letter is not a name',
+    steps: [
+      { say: 'السلام عليكم' },
+      { say: 'ممكن أحجز', expectFlow: 'name' },
+      { say: 'م', expectFlow: 'name', expectReply: /الاسم الأول/ },
+    ],
+  },
+  {
+    name: 'AR: digits are not a name',
+    steps: [
+      { say: 'السلام عليكم' },
+      { say: 'ممكن أحجز', expectFlow: 'name' },
+      { say: '1234', expectFlow: 'name', expectReply: /الاسم الأول/ },
+    ],
+  },
+  {
+    name: 'AR: a day name inside a longer name is still accepted',
+    steps: [
+      { say: 'السلام عليكم' },
+      { say: 'ممكن أحجز', expectFlow: 'name' },
+      { say: 'أحمد الخميس', expectFlow: 'type', expectReply: /أهلاً يا أحمد الخميس/ },
+    ],
+  },
+  {
+    name: 'EN: a day name in English is not a name',
+    steps: [
+      { say: 'hello' },
+      { say: 'I want to book', expectFlow: 'name' },
+      { say: 'thursday', expectFlow: 'name', expectReply: /first name/ },
     ],
   },
 ];
