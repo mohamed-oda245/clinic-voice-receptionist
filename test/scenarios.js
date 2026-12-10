@@ -192,4 +192,22 @@ module.exports = [
       { say: 'thursday', expectFlow: 'name', expectReply: /first name/ },
     ],
   },
+  {
+    name: 'AR: a services question is answered with the list, not a menu of guesses',
+    steps: [
+      {
+        say: 'إيه الخدمات اللي عندكم؟',
+        expectReply: /كشف[\s\S]*تنظيف الأسنان[\s\S]*تبييض الأسنان[\s\S]*زراعة/,
+        notReply: /جرب تسألني|مش فاهم قصدك|أقدر أساعدك في الأسعار/,
+        expectLang: 'ar',
+      },
+    ],
+  },
+  {
+    name: 'AR: nothing spoken carries emoji or list markers',
+    steps: [
+      { say: 'الفرع فين؟', expectReply: /مدينة نصر/, notReply: /[•*✅🙏😊]|[\u{1F300}-\u{1FAFF}]/u },
+      { say: 'شكرا', notReply: /[•*✅🙏😊]|[\u{1F300}-\u{1FAFF}]/u },
+    ],
+  },
 ];
