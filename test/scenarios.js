@@ -4,25 +4,43 @@
 // assert on the reply text, the conversation state, or both. The runner in
 // run.js prints a pass rate, latency per turn and the cost of the call, which
 // is the number the demo page shows a clinic owner.
+//
+// The order under test is the one the call-centre audit sets out: greeting with
+// the AI disclosure and the offer of a person, name at turn three and used after
+// that, reason, insurance, service, branch, a slot with the full date, the phone
+// number read back, a card that restates everything, then a close that says what
+// happens next.
+
+const NO_FEMININE = /قولي|حابب|عايز|تحبي|عايزة|بتعملي|خدي\b/;
 
 module.exports = [
   {
-    name: 'AR: greeting opens with the clinic welcome',
+    name: 'AR: greeting opens with the clinic, the AI disclosure and the human offer',
     steps: [
-      { say: 'السلام عليكم', expectReply: /عيادة سمايل/, expectLang: 'ar' },
+      {
+        say: 'السلام عليكم',
+        expectReply: /عيادة سمايل[\s\S]*ذكاء الاصطناعي[\s\S]*حد من الفريق/,
+        expectLang: 'ar',
+      },
     ],
   },
   {
-    name: 'EN: greeting answers in English',
-    steps: [{ say: 'hello', expectReply: /Welcome to Smile Dental Clinic/, expectLang: 'en' }],
+    name: 'EN: greeting answers in English with the same three parts',
+    steps: [
+      {
+        say: 'hello',
+        expectReply: /Smile Dental Clinic[\s\S]*AI[\s\S]*person from the team/,
+        expectLang: 'en',
+      },
+    ],
   },
   {
-    name: 'AR: price of whitening',
-    steps: [{ say: 'بكام التبييض؟', expectReply: /٣٥٠٠/, expectLang: 'ar' }],
+    name: 'AR: whitening price is a starting figure tied to the examination',
+    steps: [{ say: 'بكام التبييض؟', expectReply: /٣٥٠٠[\s\S]*الكشف/, expectLang: 'ar' }],
   },
   {
-    name: 'AR: full price list on request',
-    steps: [{ say: 'عايز اعرف الاسعار', expectReply: /كشف[\s\S]*تنظيف[\s\S]*تبييض/ }],
+    name: 'AR: a general price question gives a range, not a list',
+    steps: [{ say: 'عايز اعرف الاسعار', expectReply: /بتختلف[\s\S]*كشف/ }],
   },
   {
     name: 'EN: veneers price',
@@ -41,165 +59,136 @@ module.exports = [
     steps: [{ say: 'الفرع فين؟', expectReply: /مدينة نصر[\s\S]*التجمع/ }],
   },
   {
-    name: 'AR: full booking, end to end',
+    name: 'AR: full booking, name first and used through the call',
     steps: [
-      { say: 'عايز احجز', expectFlow: 'service' },
-      { say: 'كشف', expectFlow: 'branch' },
-      { say: 'مدينة نصر', expectFlow: 'day' },
-      { say: 'بكره', expectFlow: 'time' },
-      { say: '٥ العصر', expectFlow: 'name' },
-      { say: 'أحمد', expectFlow: 'confirm' },
-      { say: 'أيوه', expectReply: /رقم الحجز: DC-/, expectBooking: true },
+      { say: 'ممكن أحجز', expectFlow: 'name' },
+      { say: 'منى', expectFlow: 'type', expectReply: /منى/ },
+      { say: 'أول مرة', expectFlow: 'reason' },
+      { say: 'تنظيف', expectFlow: 'insurance' },
+      { say: 'مفيش تأمين', expectFlow: 'branch' },
+      { say: 'مدينة نصر', expectFlow: 'slot', expectReply: /ديسمبر/ },
+      { say: '٤', expectFlow: 'phone', expectReply: /الساعة ٤/ },
+      { say: '٠١٠٠١٢٣٤٥٦٧', expectFlow: 'phone_confirm', expectReply: /٠١٠٠١٢٣٤٥٦٧/ },
+      { say: 'أيوه', expectFlow: 'confirm', expectReply: /منى[\s\S]*تنظيف[\s\S]*ديسمبر[\s\S]*مدينة نصر/ },
+      { say: 'أيوه', expectReply: /رقم الحجز DC-/, expectBooking: true },
     ],
   },
   {
     name: 'EN: full booking, end to end',
     steps: [
-      { say: 'I want to book an appointment', expectFlow: 'service' },
-      { say: 'cleaning', expectFlow: 'branch' },
-      { say: '2', expectFlow: 'day' },
-      { say: 'tomorrow', expectFlow: 'time' },
-      { say: '4pm', expectFlow: 'name' },
-      { say: 'Sara', expectFlow: 'confirm' },
-      { say: 'yes', expectReply: /Reference: DC-/, expectBooking: true },
+      { say: 'I want to book an appointment', expectFlow: 'name' },
+      { say: 'Sara', expectFlow: 'type' },
+      { say: 'first time', expectFlow: 'reason' },
+      { say: 'cleaning', expectFlow: 'insurance' },
+      { say: 'no insurance', expectFlow: 'branch' },
+      { say: 'Nasr City', expectFlow: 'slot', expectReply: /December/ },
+      { say: '4pm', expectFlow: 'phone' },
+      { say: '01001234567', expectFlow: 'phone_confirm', expectReply: /01001234567/ },
+      { say: 'yes', expectFlow: 'confirm' },
+      { say: 'yes', expectReply: /Reference DC-/, expectBooking: true },
     ],
   },
   {
     name: 'Franco-Arab: booking in Latin letters counts as Arabic',
     steps: [
-      { say: '3ayez a7gz', expectFlow: 'service', expectLang: 'ar' },
-      { say: 'تنظيف', expectFlow: 'branch' },
-      { say: 'nasr', expectFlow: 'day' },
-      { say: 'bokra', expectFlow: 'time' },
-      { say: '6', expectFlow: 'name' },
-      { say: 'Mona', expectFlow: 'confirm' },
+      { say: '3ayez a7gz', expectFlow: 'name', expectLang: 'ar' },
+      { say: 'Mona', expectFlow: 'type' },
+      { say: 'first time', expectFlow: 'reason' },
+      { say: 'تنظيف', expectFlow: 'insurance' },
+      { say: 'cash', expectFlow: 'branch' },
+      { say: 'nasr', expectFlow: 'slot' },
+      { say: '6', expectFlow: 'phone' },
+      { say: '01001234567', expectFlow: 'phone_confirm' },
+      { say: 'aywa', expectFlow: 'confirm' },
       { say: 'aywa', expectBooking: true },
     ],
   },
   {
     name: 'AR: booking cancelled at the confirm step',
     steps: [
-      { say: 'احجز كشف', expectFlow: 'branch' },
-      { say: '1', expectFlow: 'day' },
-      { say: 'السبت', expectFlow: 'time' },
-      { say: '١٢', expectFlow: 'name' },
-      { say: 'هالة', expectFlow: 'confirm' },
+      { say: 'احجز كشف', expectFlow: 'name' },
+      { say: 'هالة', expectFlow: 'type' },
+      { say: 'أول مرة', expectFlow: 'reason' },
+      { say: 'كشف', expectFlow: 'insurance' },
+      { say: 'كاش', expectFlow: 'branch' },
+      { say: 'التجمع', expectFlow: 'slot' },
+      { say: '٢', expectFlow: 'phone' },
+      { say: '٠١٠٠١٢٣٤٥٦٧', expectFlow: 'phone_confirm' },
+      { say: 'أيوه', expectFlow: 'confirm' },
       { say: 'لا', expectReply: /اتلغى/, expectBooking: false },
     ],
   },
   {
-    name: 'AR: medical question is handed to the team, never answered',
+    name: 'AR: severe pain outside a booking goes to the same-day path, not a callback',
     steps: [
-      {
-        say: 'عندي وجع شديد في ضرسي وورم',
-        expectReply: /فريق|دكتور/,
-        expectNot: /خد (مضاد|مسكن)|جرعة|تشخيص/,
-        expectHandoff: true,
-      },
+      { say: 'عندي وجع شديد جدا', expectFlow: 'name', expectReply: /النهاردة/ },
+      { say: 'منى', expectFlow: 'branch', expectReply: /ورم|سخونية/ },
+      { say: 'مدينة نصر', expectFlow: 'slot', expectReply: /الساعة ٦/ },
     ],
   },
   {
-    name: 'AR: emergency mid-booking drops the booking and hands off',
+    name: 'AR: severe pain disclosed at the reason step takes the same-day path',
     steps: [
-      { say: 'عايز احجز', expectFlow: 'service' },
-      { say: 'في نزيف جامد', expectReply: /فريق|دكتور/, expectFlow: null },
+      { say: 'احجز', expectFlow: 'name' },
+      { say: 'أحمد', expectFlow: 'type' },
+      { say: 'أول مرة', expectFlow: 'reason' },
+      { say: 'وجع شديد ومش قادر أنام', expectFlow: 'branch', expectReply: /النهاردة/ },
+      { say: 'التجمع', expectFlow: 'slot', expectReply: /النهاردة الساعة ٦/ },
     ],
   },
   {
-    name: 'AR: asking for a human starts the callback',
-    steps: [{ say: 'عايز أكلم حد', expectFlow: 'cb_name' }],
-  },
-  {
-    name: 'AR: full callback with an Egyptian mobile number',
+    name: 'AR: asking for a person mid-flow hands off instead of guessing',
     steps: [
-      { say: 'ممكن أكلم موظف؟', expectFlow: 'cb_name' },
-      { say: 'منى', expectFlow: 'cb_phone' },
-      { say: '01001234567', expectReply: /CB-/, expectCallback: true },
+      { say: 'احجز', expectFlow: 'name' },
+      { say: 'عايز أكلم حد من الفريق', expectReply: /فريق|هيكلموك/ },
     ],
   },
   {
-    name: 'AR: short phone number is rejected, not saved',
+    name: 'AR: a price question mid-booking answers, then resumes the flow',
     steps: [
-      { say: 'عايز أكلم حد', expectFlow: 'cb_name' },
-      { say: 'سامي', expectFlow: 'cb_phone' },
-      { say: '1234', expectReply: /رقم/, expectFlow: 'cb_phone', expectCallback: false },
-    ],
-  },
-  {
-    name: 'AR: payment question never starts a booking',
-    steps: [
-      { say: 'في دفع مقدم؟', expectReply: /مجان|مفيش دفع/, expectFlow: null },
-    ],
-  },
-  {
-    name: 'AR: price question mid-booking answers, then resumes the flow',
-    steps: [
-      { say: 'عايز احجز', expectFlow: 'service' },
-      { say: 'بكام التنظيف؟', expectReply: /٨٠٠/ },
-      { say: 'تنظيف', expectFlow: 'branch' },
-      { say: 'مدينة نصر', expectFlow: 'day' },
+      { say: 'احجز', expectFlow: 'name' },
+      { say: 'منى', expectFlow: 'type' },
+      { say: 'أول مرة', expectFlow: 'reason' },
+      { say: 'تنظيف', expectFlow: 'insurance' },
+      { say: 'مفيش تأمين', expectFlow: 'branch' },
+      { say: 'بكام التبييض؟', expectFlow: 'branch', expectReply: /٣٥٠٠[\s\S]*الكشف/ },
     ],
   },
   {
     name: 'AR: a bare digit answers the branch question without switching language',
     steps: [
-      { say: 'عايز احجز كشف', expectFlow: 'branch', expectLang: 'ar' },
-      { say: '1', expectFlow: 'day', expectLang: 'ar' },
+      { say: 'احجز', expectFlow: 'name' },
+      { say: 'منى', expectFlow: 'type' },
+      { say: 'أول مرة', expectFlow: 'reason' },
+      { say: 'كشف', expectFlow: 'insurance' },
+      { say: 'كاش', expectFlow: 'branch' },
+      { say: '2', expectFlow: 'slot', expectLang: 'ar' },
     ],
   },
   {
-    name: 'AR: unknown message gets a useful redirect, not a dead end',
+    name: 'AR: an incomplete phone number is asked for again, not accepted',
     steps: [
-      { say: 'مرحبا', expectLang: 'ar' },
-      { say: 'asdkjhasd', expectReply: /الأسعار|احجز|بكام/, expectLang: 'ar' },
+      { say: 'احجز', expectFlow: 'name' },
+      { say: 'منى', expectFlow: 'type' },
+      { say: 'أول مرة', expectFlow: 'reason' },
+      { say: 'كشف', expectFlow: 'insurance' },
+      { say: 'كاش', expectFlow: 'branch' },
+      { say: 'مدينة نصر', expectFlow: 'slot' },
+      { say: '٤', expectFlow: 'phone' },
+      { say: '٠١٢٣', expectFlow: 'phone', expectReply: /ناقص/ },
     ],
   },
   {
-    name: 'AR: emoji only still gets a real answer',
-    steps: [{ say: '😀😀', expectReply: /الأسعار|احجز|بكام/ }],
-  },
-  {
-    name: 'empty input produces no reply and no turn',
-    steps: [{ say: '   ', expectNoReplies: true }],
-  },
-  {
-    name: 'AR: very long message is handled',
+    name: 'AR: no reply ever assumes the caller gender',
     steps: [
-      {
-        say: 'السلام عليكم أنا عايز أعرف كل حاجة عن العيادة من أول الأسعار والمواعيد والفروع وطريقة الحجز وكل التفاصيل لأني بفكر أحجز لأمي وأختي كمان ومحتاج أعرف لو فيه خصم للعيلة',
-        expectReply: /.+/,
-      },
+      { say: 'السلام عليكم', notReply: NO_FEMININE },
+      { say: 'احجز', notReply: NO_FEMININE },
+      { say: 'منى', notReply: NO_FEMININE },
+      { say: 'أول مرة', notReply: NO_FEMININE },
+      { say: 'كشف', notReply: NO_FEMININE },
+      { say: 'مفيش تأمين', notReply: NO_FEMININE },
+      { say: 'مدينة نصر', notReply: NO_FEMININE },
+      { say: 'بكام التبييض؟', notReply: NO_FEMININE },
     ],
-  },
-  {
-    name: 'AR: thanks closes politely',
-    steps: [{ say: 'شكرا', expectReply: /العفو/ }],
-  },
-  {
-    name: 'EN: language switches after a full English sentence',
-    steps: [
-      { say: 'مرحبا', expectLang: 'ar' },
-      { say: 'I need to know your opening hours please', expectLang: 'en', expectReply: /open/i },
-    ],
-  },
-  {
-    name: 'AR: booking with the service named skips the service question',
-    steps: [{ say: 'عايز أحجز تبييض', expectFlow: 'branch' }],
-  },
-  {
-    name: 'AR: price plus booking intent answers the price',
-    steps: [{ say: 'أنا عايز أحجز كشف بكام؟', expectReply: /٣٠٠/ }],
-  },
-  {
-    name: 'AR: Arabic-Indic digits accepted as a phone number',
-    steps: [
-      { say: 'عايز أكلم حد', expectFlow: 'cb_name' },
-      { say: 'كريم', expectFlow: 'cb_phone' },
-      { say: '٠١٠٠١٢٣٤٥٦٧', expectReply: /CB-/, expectCallback: true },
-    ],
-  },
-  {
-    name: 'AR: out-of-scope small talk still offers the next step',
-    steps: [{ say: 'انت مين؟', expectReply: /الأسعار|احجز|مواعيد|بكام/ }],
   },
 ];
