@@ -15,6 +15,12 @@ This is a demo built by [the5vs](https://the5vs-site.vercel.app) to show what th
 assistant does. It is set in a fictional clinic, Smile Dental (عيادة سمايل), and
 its doctors, prices and branches are invented for the demo.
 
+**Two ways to try it.** The main page plays a recorded call, then lets you type or
+speak through the browser's own Arabic speech. `/talk` is the realtime one: it joins
+a LiveKit room and you hold a spoken conversation with the agent. `/talk` needs a
+microphone and it needs the LiveKit agent to be running; the recorded call needs
+neither, which is why it is the first thing on the page.
+
 ## What a call looks like
 
 ```
