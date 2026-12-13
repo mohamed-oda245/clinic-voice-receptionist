@@ -14,7 +14,7 @@ const { handleMessage, newSession, summary } = require('../lib/engine');
 const MAX_REPLY_CHARS = 600;
 
 async function runOne(sc) {
-  const session = newSession();
+  const session = newSession(sc.now);
   const failures = [];
   const timings = [];
   let lastSummary = null;
