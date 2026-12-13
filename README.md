@@ -15,12 +15,6 @@ This is a demo built by [the5vs](https://the5vs-site.vercel.app) to show what th
 assistant does. It is set in a fictional clinic, Smile Dental (عيادة سمايل), and
 its doctors, prices and branches are invented for the demo.
 
-**Two ways to try it.** The main page plays a recorded call, then lets you type or
-speak through the browser's own Arabic speech. `/talk` is the realtime one: it joins
-a LiveKit room and you hold a spoken conversation with the agent. `/talk` needs a
-microphone and it needs the LiveKit agent to be running; the recorded call needs
-neither, which is why it is the first thing on the page.
-
 ## What a call looks like
 
 ```
@@ -143,7 +137,7 @@ of that call.
 npm test
 ```
 
-`test/run.js` plays 19 scripted calls (83 turns) through the real engine and
+`test/run.js` plays 21 scripted calls (86 turns) through the real engine and
 asserts on the reply text and the conversation state: the greeting carries the AI
 disclosure and the offer of a person, the name is taken at turn three and used
 after it, bookings complete end to end in Arabic, English and Franco-Arab,
@@ -157,9 +151,9 @@ depends on.
 Latest run:
 
 ```
-pass rate  19/19  (100%)
-turns      83
-latency    avg 0.1 ms, p95 under 1 ms (engine only, no network)
+pass rate  21/21  (100%)
+turns      86
+latency    avg 0.17 ms, p95 0.78 ms (engine only, no network)
 ```
 
 ## CI workflow (add this file from the web UI)
