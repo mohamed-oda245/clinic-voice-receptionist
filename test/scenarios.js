@@ -59,6 +59,8 @@ module.exports = [
   },
   {
     name: 'AR: the recorded v13 call, turn for turn',
+    // the call was recorded on the morning of 10 December 2026; replay it on that clock
+    now: '2026-12-10T09:00:00+02:00',
     steps: [
       { say: 'ألو، السلام عليكم.', expectReply: /^وعليكم السلام\. عيادة سمايل، أنا ياسمين المساعد الآلي\. أقدر أساعدك إزاي\؟/ },
       { say: 'أيوه مساء الخير، أنا كنت عايز أحجز ميعاد عند الدكتور لو سمحت.', expectFlow: 'name', expectReply: /تحت أمرك\. أقدر أخد اسمك الأول\؟/ },
