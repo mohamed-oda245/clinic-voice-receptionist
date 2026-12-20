@@ -1,5 +1,7 @@
 # Arabic voice receptionist for clinics
 
+[![tests](https://github.com/mohamed-oda245/clinic-voice-receptionist/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamed-oda245/clinic-voice-receptionist/actions/workflows/tests.yml)
+
 A clinic phone line that answers itself. The caller talks in Egyptian Arabic or
 English, the assistant answers prices and hours, books the appointment, reads the
 confirmation back, and hands anything medical to a human. The page shows the
@@ -147,6 +149,15 @@ answered without moving the call on, a bare digit does not flip the language, an
 no reply assumes the caller's gender.
 `test/api.js` runs the HTTP handlers and checks the response shape the page
 depends on.
+`test/contracts.js` reads the clinic config and checks that the engine speaks it:
+every service's configured price appears in the answer to that service's price
+question, an Arabic question is answered in Arabic and an English one in English,
+a language switch mid-call is followed, and the assistant names the configured
+clinic. 11 checks. It exists because a deliberate break that made every price
+answer say EGP 9,999 passed the other two suites untouched.
+
+The whole suite is 21 scripted calls, 11 contract checks and the API smoke test,
+and `.github/workflows/tests.yml` runs it on every push.
 
 Latest run:
 
